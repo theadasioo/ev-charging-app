@@ -1,0 +1,58 @@
+### Lista ładowarek
+GET http://localhost:8080/api/chargers
+
+### Utworzenie rezerwacji (10:00-12:00 UTC)
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "chargerId": 1,
+  "start": "2026-12-14T10:00:00Z",
+  "durationHours": 2
+}
+
+### Kolizja: ta sama ładowarka 11:00-13:00 -> 409
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "chargerId": 1,
+  "start": "2026-12-14T11:00:00Z",
+  "durationHours": 2
+}
+
+### Inna ładowarka w tym samym czasie -> 201
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "chargerId": 2,
+  "start": "2026-12-14T11:00:00Z",
+  "durationHours": 2
+}
+
+### Przeszłość -> 400
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "chargerId": 1,
+  "start": "2025-01-01T10:00:00Z",
+  "durationHours": 2
+}
+
+### Za długa -> 400
+POST http://localhost:8080/api/reservations
+Content-Type: application/json
+
+{
+  "chargerId": 1,
+  "start": "2026-12-15T10:00:00Z",
+  "durationHours": 7
+}
+
+### Lista rezerwacji
+GET http://localhost:8080/api/reservations
+
+### Anulowanie rezerwacji o id 1 -> 204
+DELETE http://localhost:8080/api/reservations/1
