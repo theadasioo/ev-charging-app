@@ -1,5 +1,7 @@
 import { Container, Tabs, Text, Title } from '@mantine/core';
 import { EnergyMixView } from './components/EnergyMixView';
+import { ChargingWindowView } from './components/ChargingWindowView';
+import { ReservationsView } from './components/ReservationsView';
 
 export default function App() {
   return (
@@ -20,10 +22,10 @@ export default function App() {
             <EnergyMixView />
           </Tabs.Panel>
           <Tabs.Panel value="window" pt="md">
-            <Text c="dimmed">W przygotowaniu</Text>
+              <ChargingWindowView />
           </Tabs.Panel>
           <Tabs.Panel value="reservations" pt="md">
-            <Text c="dimmed">W przygotowaniu</Text>
+              <ReservationsView />
           </Tabs.Panel>
         </Tabs>
       </Container>
