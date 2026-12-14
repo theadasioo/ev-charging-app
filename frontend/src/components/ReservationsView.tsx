@@ -2,12 +2,18 @@ import { useEffect, useState } from 'react';
 import { Alert, Group, Loader, Stack, Text } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { api } from '../api/client';
-import type { Charger, Reservation } from '../api/types';
+import type { Charger, Reservation, ReservationPrefill } from '../api/types';
 import { ReservationForm } from './ReservationForm';
 import { ReservationCalendar } from './ReservationCalendar';
 import { ReservationList } from './ReservationList';
 
-export function ReservationsView() {
+
+interface ReservationsViewProps {
+    prefill: ReservationPrefill | null;
+}
+
+
+export function ReservationsView({ prefill }: ReservationsViewProps) {
     const [chargers, setChargers] = useState<Charger[]>([]);
     const [reservations, setReservations] = useState<Reservation[]>([]);
     const [selectedChargerId, setSelectedChargerId] = useState<string | null>(null);
@@ -70,6 +76,7 @@ export function ReservationsView() {
                 selectedChargerId={selectedChargerId}
                 onChargerChange={setSelectedChargerId}
                 onCreated={reloadReservations}
+                prefill={prefill}
             />
             <ReservationCalendar reservations={calendarReservations} showingAll={selectedChargerId === null} />
             <ReservationList reservations={reservations} onCancel={handleCancel} />

@@ -36,3 +36,8 @@ export interface ApiError {
     status: number;
     message: string;
 }
+
+export interface ReservationPrefill {
+    start: string;
+    durationHours: number;
+}

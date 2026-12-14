@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Button, Card, Select, SimpleGrid, Title } from '@mantine/core';
+import { Alert, Button, Card, Select, SimpleGrid, Title } from '@mantine/core';
 import { DateTimePicker } from '@mantine/dates';
 import { notifications } from '@mantine/notifications';
 import dayjs from 'dayjs';
 import { api } from '../api/client';
-import type { Charger } from '../api/types';
+import type { Charger, ReservationPrefill } from '../api/types';
 import { formatDateTime } from '../utils/format';
 
 const DURATION_OPTIONS = ['1', '2', '3', '4', '5', '6'].map((h) => ({ value: h, label: `${h} h` }));
@@ -14,6 +14,7 @@ interface ReservationFormProps {
     selectedChargerId: string | null;
     onChargerChange: (chargerId: string | null) => void;
     onCreated: () => Promise<void>;
+    prefill: ReservationPrefill | null;
 }
 
 export function ReservationForm({
@@ -21,9 +22,12 @@ export function ReservationForm({
                                     selectedChargerId,
                                     onChargerChange,
                                     onCreated,
+                                    prefill,
                                 }: ReservationFormProps) {
-    const [start, setStart] = useState<string | Date | null>(null);
-    const [duration, setDuration] = useState('2');
+    const [start, setStart] = useState<string | Date | null>(
+        prefill ? new Date(prefill.start) : null,
+    );
+    const [duration, setDuration] = useState(prefill ? String(prefill.durationHours) : '2');
     const [submitting, setSubmitting] = useState(false);
 
     const canSubmit = selectedChargerId !== null && start !== null;
@@ -60,6 +64,12 @@ export function ReservationForm({
     return (
         <Card withBorder padding="lg" radius="md">
             <Title order={4} mb="md">Nowa rezerwacja</Title>
+            {prefill && start !== null && (
+                <Alert color="green" variant="light" mb="md">
+                    Wpisaliśmy najlepszy termin ładowania: {formatDateTime(prefill.start)}, {prefill.durationHours} h.
+                    Wybierz ładowarkę i kliknij Zarezerwuj.
+                </Alert>
+            )}
             <SimpleGrid cols={{ base: 1, sm: 3 }}>
                 <Select
                     label="Ładowarka"
