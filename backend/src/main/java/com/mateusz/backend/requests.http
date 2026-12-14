@@ -1,38 +1,48 @@
-### Lista ładowarek
-GET http://localhost:8080/api/chargers
+@host = https://ev-charging-app-uvbe.onrender.com
+# lokalnie:
+# @host = http://localhost:8080
 
-### Utworzenie rezerwacji (10:00-12:00 UTC)
-POST http://localhost:8080/api/reservations
+### Lista ładowarek
+GET {{host}}/api/chargers
+
+### Miks źródeł na 3 dni
+GET {{host}}/api/energy-mix
+
+### Najlepsze okno ładowania (3 h)
+GET {{host}}/api/charging-window?hours=3
+
+### Utworzenie rezerwacji (10:00-12:00 UTC) -> 201
+POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "chargerId": 1,
-  "start": "2026-12-14T10:00:00Z",
+  "start": "2027-06-01T10:00:00Z",
   "durationHours": 2
 }
 
 ### Kolizja: ta sama ładowarka 11:00-13:00 -> 409
-POST http://localhost:8080/api/reservations
+POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "chargerId": 1,
-  "start": "2026-12-14T11:00:00Z",
+  "start": "2027-06-01T11:00:00Z",
   "durationHours": 2
 }
 
 ### Inna ładowarka w tym samym czasie -> 201
-POST http://localhost:8080/api/reservations
+POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "chargerId": 2,
-  "start": "2026-12-14T11:00:00Z",
+  "start": "2027-06-01T11:00:00Z",
   "durationHours": 2
 }
 
-### Przeszłość -> 400
-POST http://localhost:8080/api/reservations
+### Początek w przeszłości -> 400
+POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
@@ -41,18 +51,17 @@ Content-Type: application/json
   "durationHours": 2
 }
 
-### Za długa -> 400
-POST http://localhost:8080/api/reservations
+### Za długa rezerwacja -> 400
+POST {{host}}/api/reservations
 Content-Type: application/json
 
 {
   "chargerId": 1,
-  "start": "2026-12-15T10:00:00Z",
+  "start": "2027-06-02T10:00:00Z",
   "durationHours": 7
 }
-
 ### Lista rezerwacji
-GET http://localhost:8080/api/reservations
+GET {{host}}/api/reservations
 
 ### Anulowanie rezerwacji o id 1 -> 204
-DELETE http://localhost:8080/api/reservations/1
+DELETE {{host}}/api/reservations/1
